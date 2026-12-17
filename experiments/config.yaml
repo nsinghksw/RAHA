@@ -1,0 +1,35 @@
+# Preregistered experiment settings.  Frozen before the test phase is executed.
+# (tau_a is set by the rule in fit_models.py from training data only and stored in models.json.)
+
+deadline_s: 240            # absolute deadline after detection
+attempt_budget: 3          # reasoning attempts A
+mutation_budget: 1         # forward mutations B (an authorized rollback may follow)
+call_timeout_s: 120        # strict timeout of a single reasoning call
+v_s: 35                    # reserve for action + verification
+s_s: 5                     # scheduling margin
+snapshot_max_age_s: 10
+tau_r: 0.5                 # routing threshold on calibrated p_k
+weights: {L: 0.3, E: 0.0, N: 0.1, C: 0.2, F: 0.4}   # E omitted: no credible energy meter (see README)
+scales: {L0: 60.0, N0: 8000.0, C0: 1000.0}           # seconds, bytes, cloud tokens
+release_denied_tiers: []
+
+# Network conditions of the device->cloud link and endpoint background load.
+# The device->edge link is a constant LAN (4 ms RTT, 100 Mb/s).
+conditions:
+  normal:       {link: {mode: up, rtt_ms: 20,  rate_kbps: 20000, loss: 0.0},  background: 0.0}
+  loaded:       {link: {mode: up, rtt_ms: 20,  rate_kbps: 20000, loss: 0.0},  background: 0.5}
+  constrained:  {link: {mode: up, rtt_ms: 20,  rate_kbps: 256,   loss: 0.0},  background: 0.0}
+  high_latency: {link: {mode: up, rtt_ms: 500, rate_kbps: 20000, loss: 0.0},  background: 0.0}
+  lossy:        {link: {mode: up, rtt_ms: 20,  rate_kbps: 20000, loss: 0.05, rto_ms: 200}, background: 0.0}
+  intermittent: {link: {mode: intermittent, rtt_ms: 20, rate_kbps: 20000, loss: 0.0, on_s: 10, off_s: 10}, background: 0.0}
+  cloud_down:   {link: {mode: down}, background: 0.0}
+
+train:
+  strategies: [iso_device, iso_edge, iso_cloud]
+  conditions: [normal, loaded]
+  seeds: [0, 1]
+
+test:
+  strategies: [rules, device_only, edge_only, cloud_only, static, resource, raha]
+  conditions: [normal, loaded, cloud_down]
+  seeds: [0]
